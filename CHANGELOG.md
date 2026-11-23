@@ -2,6 +2,9 @@
 
 형식: `- YYYY-MM-DD [track] vN: 요약` (최신이 위)
 
+## 2026-11-23
+- [admin] v4: 법령 갱신 — 정북일조 기준 건축법 제61조제1항 이관·10~17m 구간 5m로 완화(2026.11.12. 시행), 건축법 시행령 제36817호 반영, LAW_CHECKED 2026-11-23
+
 ## 2026-11-18
 - [core] 1.7.0: three 0.182·ThatOpen·camera-controls·web-ifc importmap 등록(view3d 요청), IFC GUID 왕복, IFC4 4D 공정 내보내기(field 요청), 라이선스 표·규칙 CORE.md 등록
 
