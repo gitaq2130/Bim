@@ -17,6 +17,45 @@
 
 ## 처리됨
 
+### [view3d] three 0.182 업그레이드 + ThatOpen(IFC) importmap 등록 — 2026-11-17
+- 변경: `app/index.html` importmap을 아래로 교체 (three 0.170.0 → 0.182.0, 신규 6개)
+  ```json
+  "three": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/",
+  "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.tsl.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.webgpu.js",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js",
+  "three-gpu-pathtracer": "https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js",
+  "camera-controls": "https://cdn.jsdelivr.net/npm/camera-controls@3.1.2/dist/camera-controls.module.js",
+  "web-ifc": "https://cdn.jsdelivr.net/npm/web-ifc@0.0.77/web-ifc-api.js",
+  "@thatopen/fragments": "https://cdn.jsdelivr.net/npm/@thatopen/fragments@3.6.1/dist/index.mjs",
+  "@thatopen/fragments/inline": "https://cdn.jsdelivr.net/npm/@thatopen/fragments@3.6.1/dist/inline.mjs",
+  "@thatopen/components": "https://cdn.jsdelivr.net/npm/@thatopen/components@3.6.0/dist/index.mjs"
+  ```
+  `docs/CORE.md` 1장 라이브러리 목록 갱신, CORE_VERSION minor +1
+- 이유: 3D 뷰어 IFC 업로드·인식(ThatOpen components 3.6 / fragments 3.6). ThatOpen 3.x는 peer로 three ≥0.182 요구, 같은 three 인스턴스여야 빌더 모델과 한 장면에 겹쳐 그림. web-ifc는 `app/lib/web-ifc.wasm`과 같은 0.0.77로 고정(파일 해시 일치 확인). 폐기 패키지(web-ifc-three, web-ifc-viewer, openbim-components)는 쓰지 않음
+- 검증(view3d 트랙, 테스트 하네스로 위 importmap 주입): 샘플 프로젝트로 3D(재질·조명·단면 축 2D 추출)·작도·구조·MEP·실내·현장 화면 열기 — 콘솔 오류 0. ThatOpen: IFC(빌더 내보내기 82KB) → fragments 변환 0.4초, 분류·공간구조·속성·GUID 조회 정상. 사진 렌더(pathtracer 0.0.23)는 GPU 없는 환경이라 미확인 → 허브에서 한 번 확인 필요
+- 영향 트랙: 전 트랙(three 사용 전부: view3d, interior furn3d, struct·structsim, site 등) — r170→r182 사이 이 코드베이스에서 쓰는 API 변경으로 인한 오류는 위 검증에서 없었음
+
+### [view3d] IFC 가져오기 객체에 GlobalId 저장 — 2026-11-17
+- 변경: `js/ifc.js` `readIFC` 항목에 `guid`(IfcRoot.GlobalId) 추가, `ifcToProject`가 `el.guid`로 저장(현재는 `el.ifc`=expressID만 저장). `js/ifcout.js`는 `el.guid`가 있으면 새 GUID 대신 그 값을 씀(왕복 시 GUID 유지). CORE.md 5장 객체 공통 속성에 `guid` 추가
+- 이유: 3D 뷰어의 IFC 모델 ↔ 빌더 객체(작도 2D) 연동을 파일이 바뀌어도 유지되는 GlobalId로 하기 위함. expressID는 같은 파일에서만 유효
+- 영향 트랙: cad(가져오기 결과 객체에 속성 1개 추가, 표시 영향 없음). 반영 전에는 view3d가 expressID → 부호(Tag) → 위치 순으로 연결하므로 막히지 않음
+### [field] IFC 4D 공정 내보내기·공정 라이브러리 — 2026-11-17
+- 변경:
+  1. `js/ifcout.js`: `P.sched.acts`를 IFC4 `IfcWorkSchedule` / `IfcTask`(+`IfcTaskTime` 시작·종료·기간) / `IfcRelSequence`(FS + 지연일) / `IfcRelAssignsToProduct`(활동↔부재: `matchAct` 결과)로 내보내기. ifc4d(IfcOpenShell, LGPL·Python)는 브라우저에서 쓸 수 없어 스키마 매핑만 참고.
+  2. (선택) `index.html` importmap에 `frappe-gantt@1.2.2`(MIT) 추가 — 간트 끌어서 일정 편집용. 현재 SVG 간트로 동작 중이라 급하지 않음.
+  3. (검토) OR-Tools CP-SAT 브라우저 실행: 공식 WASM 배포 없음, 커뮤니티 `or-tools-wasm`(Apache-2.0)은 멀티스레드라 COOP/COEP 헤더가 필요 — 아티팩트 호스팅에서 가능한지 확인 부탁. 가능하면 field `optimize()`를 CP-SAT로 교체.
+- 이유: 사용자 요청 — 공정 최적화(OR-Tools), IFC↔P6/MS Project 변환(ifc4d), 웹 간트(frappe-gantt). field v5에서 최적화는 JS 휴리스틱, P6 XER·MS Project XML 가져오기는 JS로 구현.
+- 영향 트랙: core(ifcout·importmap), field
+
+- **처리 (Core 1.7.0, 2026-11-18)**:
+  - importmap: three 0.182.0(+tsl·webgpu), camera-controls 3.1.2, web-ifc 0.0.77, @thatopen/components 3.6.0·fragments 3.6.1 등록. 전 툴 열기·시공 시뮬·구조 시뮬·탭 테스트 오류 0, ThatOpen 로드 확인. 사진 렌더(pathtracer)는 GPU 없는 환경이라 미확인
+  - `ifc.js` guid 저장, `ifcout.js` guid 유지(왕복 확인)
+  - `ifcout.js` 4D 내보내기(IfcWorkSchedule·IfcTask·IfcTaskTime·IfcRelSequence(+IfcLagTime)·IfcRelAssignsToProduct) — 주택 샘플 작업 11·순서 10·부재 연결 42, web-ifc로 다시 읽기 정상
+  - 보류: frappe-gantt(선택 사항, 현 SVG 간트 유지), OR-Tools WASM — 멀티스레드 빌드는 COOP/COEP 헤더가 필요한데 Claude 아티팩트 호스팅에서 헤더를 지정할 수 없음 → 서버(FastAPI + OR-Tools) 단계에서 처리
+
 ### [field] 말뚝 객체(pile) 신설과 공법·부지 계획 데이터 등록 — 2026-11-15
 - 변경:
   1. `js/model.js` KINDS에 `pile`(공종 S, geom point) 추가 — 속성 `D`(직경 mm), `L`(길이 mm), `type`(PHC·RCD·PRD), `cap`(연결 기초 id). `elBoxes`는 기초 하단(E − 기초 두께)에서 아래로 L만큼 원형 근사 박스, `qtyOf`는 본수·길이(m) 코드 `PIL`. 말뚝 배치는 field의 `planBasis(P,cond).found.piles`(위치·연결 기초)를 struct/cad가 객체로 만들 때 쓰면 됩니다.
