@@ -554,6 +554,24 @@ async function importJSON() {
   } catch (e) { toast('가져오기 실패: ' + e.message, 'err'); }
 }
 
+
+// ---------- 독립 웹앱(PWA): 서비스 워커·설치·업데이트 (Claude 아티팩트 안에서는 동작하지 않으므로 건너뜀) ----------
+export const IS_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+(function pwa() {
+  if (window.claude || !('serviceWorker' in navigator) || !isSecureContext) return;
+  let deferred = null; const ib = $('#installBtn');
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; ib.style.display = ''; });
+  ib.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); const r = await deferred.userChoice.catch(() => null); if (r?.outcome === 'accepted') toast('빌더를 앱으로 설치했습니다', 'ok'); deferred = null; ib.style.display = 'none'; });
+  addEventListener('appinstalled', () => { ib.style.display = 'none'; });
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const ask = (w) => { const b = h('div', { class: 'card', style: { position: 'fixed', right: '16px', bottom: '16px', zIndex: 300, display: 'flex', gap: '10px', alignItems: 'center', padding: '10px 14px' } }, '새 버전이 있습니다', h('button', { class: 'btn sm primary', onclick: () => { store.flush(); w.postMessage('skipWaiting'); } }, '새로 고침'), h('button', { class: 'btn sm', onclick: () => b.remove() }, '나중에')); document.body.append(b); };
+    if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); }); });
+    setInterval(() => reg.update().catch(() => { }), 30 * 60 * 1000);
+  }).catch((e) => console.warn('서비스 워커 등록 실패', e));
+  const hadCtl = !!navigator.serviceWorker.controller; let reloading = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !reloading) { reloading = true; location.reload(); } }); // 첫 설치 때는 새로 고치지 않음
+})();
+
 // ---------- 시작 ----------
 (async function boot() {
   renderNav();

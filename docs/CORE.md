@@ -1,4 +1,4 @@
-# 빌더 코어 규격 (Core v1.7.0)
+# 빌더 코어 규격 (Core v1.8.0)
 
 모든 툴이 공유하는 계약입니다. **이 문서와 코어 파일은 허브·코어 트랙만 수정합니다.**
 툴 트랙은 이 규격을 읽기만 하고, 바꿔야 하면 아래 "코어 변경 요청" 절차를 따릅니다.
@@ -23,6 +23,8 @@
 - 툴 간 직접 import는 줄여 갑니다(목표: `ctx.api` 등록소로만 호출).
 - `app/lib/`: pdf.js, web-ifc.wasm (벤더 파일, 수정 금지)
 - 배포: `app/` 폴더 전체를 Claude 아티팩트 "빌더 — 건축물 생애주기 통합 플랫폼"에 게시.
+- 독립 웹앱(PWA, 1.8.0): `manifest.webmanifest`, `sw.js`(앱 셸·CDN 오프라인 캐시), `icons/`, `precache.json`(`scripts/build-pwa.mjs`가 생성). Claude 아티팩트 안에서는 서비스 워커를 쓰지 않습니다(`window.claude` 있으면 건너뜀). 배포는 `deploy/README.md`.
+- 툴은 두 환경 모두에서 동작해야 합니다: `window.claude`가 없을 때 저장은 localStorage, 내보내기는 일반 다운로드.
 - 해석·설계 계산은 브라우저 JS로만 수행 (AI 호출 없음).
 
 ## 2. 툴 등록 (`app/js/app.js` → `TOOLS`)

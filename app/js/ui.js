@@ -77,6 +77,7 @@ export async function saveFile(filename, data) {
   try {
     const blob = data instanceof Blob ? data : new Blob([data]);
     const a = h('a', { href: URL.createObjectURL(blob), download: filename }); document.body.append(a); a.click(); a.remove();
+    if (!window.claude) { toast('저장했습니다: ' + filename, 'ok'); return true; } // 독립 앱(PWA)·일반 브라우저: 다운로드가 동작
   } catch { }
   if (typeof data === 'string' && data.length < 2_000_000) {
     const ta = h('textarea', { class: 'mono', rows: 10, readonly: true }); ta.value = data;
