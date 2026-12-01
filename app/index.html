@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>빌더 — 건축물 생애주기 통합 플랫폼</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#151a22">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="빌더">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script type="importmap">
@@ -226,6 +233,7 @@ textarea.mono{width:100%;font-size:12px}
     <div class="proj-name" id="projName"></div>
     <button class="btn sm tool-menu-btn" id="toolBtn" title="툴 열기 (Alt+T)" style="flex:none">☰ 툴 <span class="hide-m">▾</span></button>
     <nav class="tools" id="nav"></nav>
+    <button class="btn sm" id="installBtn" title="빌더를 이 기기에 앱으로 설치" style="flex:none;display:none">⤓ 앱 설치</button>
     <button class="btn sm" id="searchBtn" title="통합 검색 (Ctrl+K)" style="flex:none">⌕ 검색</button>
     <div class="save-st" id="saveSt"></div>
   </header>
