@@ -2,6 +2,9 @@
 
 형식: `- YYYY-MM-DD [track] vN: 요약` (최신이 위)
 
+## 2026-12-01
+- [core] 스킬 추가: superpowers 6종(계획·디버깅·TDD·완료 전 검증·코드 리뷰 요청/대응), DDC ifc-data-extraction — `.claude/skills/` (MIT)
+
 ## 2026-11-18
 - [core] 1.7.0: three 0.182·ThatOpen·camera-controls·web-ifc importmap 등록(view3d 요청), IFC GUID 왕복, IFC4 4D 공정 내보내기(field 요청), 라이선스 표·규칙 CORE.md 등록
 
