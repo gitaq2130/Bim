@@ -2,6 +2,9 @@
 
 형식: `- YYYY-MM-DD [track] vN: 요약` (최신이 위)
 
+## 2026-12-01
+- [core] 스킬 추가: superpowers 6종(계획·디버깅·TDD·완료 전 검증·코드 리뷰 요청/대응), DDC ifc-data-extraction — `.claude/skills/` (MIT)
+
 ## 2026-11-30
 - [admin] v5: 법령 갱신 — 국토계획법·건축법(시행령 포함) 현행 재확인(변경 없음), 건축법 시행령 개정안 입법예고(제2026-1540호) PENDING 추가, LAW_CHECKED 2026-11-30. 판정 기준값 변경 없음
 

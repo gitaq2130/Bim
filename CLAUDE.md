@@ -7,6 +7,9 @@
 2. 읽는 순서: `docs/CORE.md` → `docs/tools/<track>.md` (core는 `docs/sessions/core-requests.md`) → `CHANGELOG.md`
 3. 작업 브랜치 `builder/<track>`에서 작업합니다. 브랜치가 없으면 `builder/main`에서 만듭니다.
 
+## 스킬
+- `.claude/skills/`의 스킬(계획·디버깅·TDD·완료 전 검증·코드 리뷰·IFC 추출)을 작업에 맞게 씁니다. 목록과 출처는 `.claude/skills/README.md`. 저장소 규칙이 스킬보다 우선합니다.
+
 ## 반드시 지킬 것
 - 트랙 소유 파일만 수정합니다 (`scripts/owners.mjs`). 코어 변경이 필요하면 `docs/sessions/core-requests.md`에 요청을 추가합니다.
 - 다른 트랙 소유의 `P.*` 데이터 키는 읽기만 합니다 (`docs/CORE.md` 5장).
